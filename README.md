@@ -7,7 +7,7 @@ A ticketing website for Erbil SC home matches at Franso Hariri Stadium, built wi
 ## Features
 
 **Website (React)**
-- Three languages: English, Kurdish (Sorani) and Arabic, with right-to-left layout and Arabic-script fonts. The choice is remembered, and the 3D picker switches language too
+- Three languages: English, Kurdish (Sorani) and Arabic, with right-to-left layout and Arabic-script fonts. Kurdish is the default, the choice is remembered, and the 3D picker switches language too
 - Home, matches, club history and stadium pages
 - Checkout with a 10-minute seat hold, Iraqi mobile number validation and payment method choice (FIB, FastPay, ZainCash, card), all simulated
 - Confirmation page with e-tickets and a "Show route to seat" link

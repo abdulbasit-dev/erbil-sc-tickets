@@ -9,10 +9,8 @@ function detect() {
     const saved = localStorage.getItem('lang');
     if (S[saved]) return saved;
   } catch {}
-  const n = (navigator.language || '').toLowerCase();
-  if (n.startsWith('ckb') || n.startsWith('ku')) return 'ckb';
-  if (n.startsWith('ar')) return 'ar';
-  return 'en';
+  // Kurdish (Sorani) is the default; visitors can switch and their choice is remembered.
+  return 'ckb';
 }
 
 export function LangProvider({ children }) {
