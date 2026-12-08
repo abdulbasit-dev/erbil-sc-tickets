@@ -1,35 +1,35 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import Crest from './Crest';
-
-export function DemoBanner() {
-  return <div className="demo">Unofficial concept demo · not affiliated with or endorsed by Erbil SC · tickets and payments are simulated</div>;
-}
+import { LangSwitch, useLang } from '../i18n/LangContext';
 
 export default function Layout() {
   const { pathname } = useLocation();
+  const { t } = useLang();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
   const link = ({ isActive }) => (isActive ? 'on' : undefined);
   return (
     <>
-      <DemoBanner />
+      <div className="demo">{t('demo')}</div>
       <header className="nav">
         <div className="wrap">
           <Link className="brand" to="/">
             <Crest size={30} />
             <span>
-              ERBIL SC<small>Tickets · Franso Hariri Stadium</small>
+              {t('clubUpper')}
+              <small>{t('brandSub')}</small>
             </span>
           </Link>
           <nav className="links">
-            <NavLink to="/" end className={link}>Home</NavLink>
-            <NavLink to="/matches" className={link}>Matches</NavLink>
-            <NavLink to="/club" className={link}>Club</NavLink>
-            <NavLink to="/stadium" className={link}>Stadium</NavLink>
+            <NavLink to="/" end className={link}>{t('nav.home')}</NavLink>
+            <NavLink to="/matches" className={link}>{t('nav.matches')}</NavLink>
+            <NavLink to="/club" className={link}>{t('nav.club')}</NavLink>
+            <NavLink to="/stadium" className={link}>{t('nav.stadium')}</NavLink>
           </nav>
-          <Link className="btn y sm" to="/tickets">Tickets</Link>
+          <LangSwitch />
+          <Link className="btn y sm" to="/tickets">{t('nav.tickets')}</Link>
         </div>
       </header>
       <main>
@@ -39,17 +39,14 @@ export default function Layout() {
         <div className="wrap">
           <div>
             <Crest size={26} />
-            <p style={{ maxWidth: 520 }}>
-              This is an unofficial concept site built to demonstrate 3D seat selection and checkout. It is not affiliated with
-              Erbil SC. No real tickets are sold and no payments are processed.
-            </p>
+            <p style={{ maxWidth: 520 }}>{t('footer')}</p>
           </div>
           <div>
-            Club facts from public sources:
+            {t('sources')}
             <br />
             Wikipedia, FotMob, BeSoccer, BetExplorer, Football Kit Archive.
             <br />
-            Fixtures as of 28 Nov 2026.
+            {t('asOf')}
           </div>
         </div>
       </footer>

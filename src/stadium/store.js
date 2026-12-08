@@ -18,9 +18,10 @@ export function getRoot() {
   return root;
 }
 
-export function getStadium() {
+export function getStadium(lang) {
   if (!promise) {
     promise = createStadium(getRoot(), {
+      lang,
       onCheckout: (p) => handlers.onCheckout?.(p),
       onHash: (h) => handlers.onHash?.(h),
     }).then((a) => (stadiumRef.api = api = a));

@@ -2,15 +2,19 @@ import { useCallback, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import StadiumView from '../stadium/StadiumView';
 import { useOrder } from '../context/OrderContext';
+import { LangSwitch, useLang } from '../i18n/LangContext';
 
 export default function Tickets() {
   const { target = 'tickets' } = useParams();
   const { match, startOrder } = useOrder();
+  const { t, lang, date, team, comp } = useLang();
   const navigate = useNavigate();
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = ''; };
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, []);
 
   // Keep the URL in step with the 3D view so seat links can be shared (#/tickets/seat-112-12-4).
@@ -21,13 +25,14 @@ export default function Tickets() {
   return (
     <div id="tickets">
       <div id="tbar">
-        <button className="btn sm" onClick={back} style={{ background: 'rgba(12,10,6,.82)' }}>← Back</button>
+        <button className="btn sm" onClick={back}>{t('back')}</button>
         <div className="pill">
-          ERBIL SC V {match.opp.toUpperCase()}
-          <small>{match.day} · {match.comp.split(' · ')[0]}</small>
+          {t('clubUpper')} {t('v')} {team(match.opp).toUpperCase()}
+          <small>{date(match.date)} · {comp(match, true)}</small>
         </div>
+        <LangSwitch compact />
       </div>
-      <StadiumView target={target} match={match} onCheckout={onCheckout} onHash={onHash} />
+      <StadiumView target={target} match={match} lang={lang} building={t('building')} onCheckout={onCheckout} onHash={onHash} />
     </div>
   );
 }

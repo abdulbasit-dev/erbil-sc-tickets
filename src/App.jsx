@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import { OrderProvider } from './context/OrderContext';
+import { LangProvider } from './i18n/LangContext';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import Matches from './pages/Matches';
@@ -17,6 +18,7 @@ import shot from './assets/stadium-overview.jpg';
 export default function App() {
   return (
     <div style={{ '--hero': `url(${hero})`, '--shot': `url(${shot})` }}>
+      <LangProvider>
       <OrderProvider>
         <HashRouter>
           <Routes>
@@ -33,6 +35,7 @@ export default function App() {
           </Routes>
         </HashRouter>
       </OrderProvider>
+      </LangProvider>
     </div>
   );
 }

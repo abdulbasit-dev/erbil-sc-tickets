@@ -1,29 +1,34 @@
 import { Link } from 'react-router-dom';
 import Fixtures, { BuyButton } from '../components/Fixtures';
 import { daysUntil, nextHome } from '../data/fixtures';
-import { CLUB, LAST_SEASON } from '../data/club';
+import { useLang } from '../i18n/LangContext';
 
 export default function Home() {
+  const { t, date, team, comp } = useLang();
   const m = nextHome();
+  const stats = [['4×', 'stat.titles'], ['2×', 'stat.afc'], ['1968', 'stat.founded'], ['~25k', 'stat.cap']];
+  const last = [[t('ls.posv'), 'ls.pos'], ['79', 'ls.pts'], ['23-10-5', 'ls.wdl'], ['26', 'ls.goals']];
   return (
     <>
       <div className="hero">
         <div className="wrap">
-          <div className="kur">{CLUB.kurdish}</div>
-          <h1>The <span>Yellow Castle</span><br />is waiting.</h1>
-          <p className="sub">
-            Erbil Sports Club, founded in 1968: four-time champions of Iraq and twice finalists in the AFC Cup. Pick your exact seat at
-            Franso Hariri Stadium in 3D, then check out in under a minute.
-          </p>
+          <div className="kur">یانەی وەرزشیی هەولێر</div>
+          <h1>
+            {t('hero.pre') && <>{t('hero.pre')} </>}
+            <span>{t('hero.hl')}</span>
+            <br />
+            {t('hero.post')}
+          </h1>
+          <p className="sub">{t('hero.sub')}</p>
           <div className="next">
             <div>
-              <span className="tag">Next home match · in {daysUntil(m.date)} days</span>
-              <div className="vs" style={{ marginTop: 10 }}>ERBIL SC <i>VS</i> {m.opp.toUpperCase()}</div>
-              <div className="meta">{m.day} · Franso Hariri Stadium · {m.comp}</div>
+              <span className="tag">{t('nextIn', { n: daysUntil(m.date) })}</span>
+              <div className="vs" style={{ marginTop: 10 }}>{t('clubUpper')} <i>{t('vs')}</i> {team(m.opp).toUpperCase()}</div>
+              <div className="meta">{date(m.date)} · {t('stadium')} · {comp(m)}</div>
             </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <BuyButton fixture={m} />
-              <Link className="btn" to="/matches">All matches</Link>
+              <Link className="btn" to="/matches">{t('allMatches')}</Link>
             </div>
           </div>
         </div>
@@ -31,17 +36,14 @@ export default function Home() {
 
       <section>
         <div className="wrap stats">
-          <div className="stat"><b>4×</b><span>Iraqi league champions</span></div>
-          <div className="stat"><b>2×</b><span>AFC Cup finalists (2012, 2014)</span></div>
-          <div className="stat"><b>1968</b><span>Founded on 3 November</span></div>
-          <div className="stat"><b>~25k</b><span>Franso Hariri Stadium capacity</span></div>
+          {stats.map(([b, k]) => <div className="stat" key={k}><b>{b}</b><span>{t(k)}</span></div>)}
         </div>
       </section>
 
       <section style={{ paddingTop: 0 }}>
         <div className="wrap">
-          <h2>Upcoming matches</h2>
-          <p className="lead">Tickets are on sale for every home match at Franso Hariri Stadium.</p>
+          <h2>{t('upcoming')}</h2>
+          <p className="lead">{t('upcomingLead')}</p>
           <Fixtures />
         </div>
       </section>
@@ -49,16 +51,13 @@ export default function Home() {
       <section>
         <div className="wrap grid2">
           <div>
-            <span className="tag">New</span>
-            <h2 style={{ marginTop: 10 }}>See your view before you buy</h2>
-            <p className="lead">Fly through a 3D model of the stadium, check the view from any seat and book seats next to each other.</p>
+            <span className="tag">{t('new')}</span>
+            <h2 style={{ marginTop: 10 }}>{t('viewTitle')}</h2>
+            <p className="lead">{t('viewLead')}</p>
             <div className="feat">
-              <div><b>View from your seat</b>Drag to look around before you pay</div>
-              <div><b>Seats together</b>Book 1–6 seats side by side</div>
-              <div><b>Route to your seat</b>From your gate to your row</div>
-              <div><b>Accessible seating</b>Wheelchair spaces and step-free routes</div>
+              {[1, 2, 3, 4].map((i) => <div key={i}><b>{t(`f${i}.t`)}</b>{t(`f${i}.d`)}</div>)}
             </div>
-            <BuyButton fixture={m}>Open 3D seat map</BuyButton>
+            <BuyButton fixture={m}>{t('open3d')}</BuyButton>
           </div>
           <div className="shot" />
         </div>
@@ -66,10 +65,10 @@ export default function Home() {
 
       <section>
         <div className="wrap">
-          <h2>Last season</h2>
-          <p className="lead">Erbil finished 3rd in the 2025–26 Iraq Stars League.</p>
+          <h2>{t('lastSeason')}</h2>
+          <p className="lead">{t('lastLead')}</p>
           <div className="stats">
-            {LAST_SEASON.map(([b, s]) => <div className="stat" key={s}><b>{b}</b><span>{s}</span></div>)}
+            {last.map(([b, k]) => <div className="stat" key={k}><b>{b}</b><span>{t(k)}</span></div>)}
           </div>
         </div>
       </section>
@@ -77,20 +76,16 @@ export default function Home() {
       <section style={{ paddingTop: 0 }}>
         <div className="wrap grid2">
           <div className="card">
-            <h2>The Mother Club</h2>
-            <p className="soft">
-              Erbil SC spent decades in regional and lower leagues before rising to the top of Iraqi football in the 2000s. In 2007 they
-              became the first Kurdish club to win the Iraqi league, and they kept the title for the next two seasons. They won it again
-              in 2011–12, losing only one match.
-            </p>
-            <Link className="btn sm" to="/club">Club history →</Link>
+            <h2>{t('motherTitle')}</h2>
+            <p className="soft">{t('motherText')}</p>
+            <Link className="btn sm" to="/club">{t('history')}</Link>
           </div>
           <div className="card">
-            <h2>Matchday tips</h2>
-            <ul className="soft" style={{ paddingLeft: 18, margin: '10px 0 0' }}>
-              <li>Your e-ticket shows your gate. Use the in-app route to get from the gate to your row.</li>
-              <li>Arrive early for security checks on big matches.</li>
-              <li>Wheelchair spaces are in the front row of the lower tier, with companion seats next to them.</li>
+            <h2>{t('tipsTitle')}</h2>
+            <ul className="soft list">
+              <li>{t('tip1')}</li>
+              <li>{t('tip2')}</li>
+              <li>{t('tip3')}</li>
             </ul>
           </div>
         </div>

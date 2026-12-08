@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { getRoot, getStadium, handlers, stadiumApi } from './store';
 import '../styles/stadium.css';
+import { formatDate } from '../i18n/site';
 
-export default function StadiumView({ target, match, onCheckout, onHash }) {
+export default function StadiumView({ target, match, lang, building, onCheckout, onHash }) {
   const ref = useRef(null);
   const [loading, setLoading] = useState(!stadiumApi());
 
@@ -15,7 +16,7 @@ export default function StadiumView({ target, match, onCheckout, onHash }) {
     const root = getRoot();
     ref.current.appendChild(root);
     let alive = true;
-    getStadium().then((api) => {
+    getStadium(lang).then((api) => {
       if (!alive) return;
       setLoading(false);
       api.resume();
@@ -28,8 +29,13 @@ export default function StadiumView({ target, match, onCheckout, onHash }) {
   }, []);
 
   useEffect(() => {
-    getStadium().then((api) => api.setMatch({ opp: match.opp.toUpperCase(), kick: match.day.toUpperCase(), code: match.code }));
+    // Stadium signs and the big screens stay in English, like the fascia branding.
+    getStadium().then((api) => api.setMatch({ opp: match.opp.toUpperCase(), kick: formatDate(match.date, 'en').toUpperCase(), code: match.code }));
   }, [match]);
+
+  useEffect(() => {
+    getStadium(lang).then((api) => api.setLang(lang));
+  }, [lang]);
 
   useEffect(() => {
     getStadium().then((api) => api.open(target));
@@ -42,7 +48,7 @@ export default function StadiumView({ target, match, onCheckout, onHash }) {
         <div className="overlay" style={{ background: '#050307' }}>
           <div>
             <div className="spin" />
-            <div className="meta">Building the stadium…</div>
+            <div className="meta">{building}</div>
           </div>
         </div>
       )}

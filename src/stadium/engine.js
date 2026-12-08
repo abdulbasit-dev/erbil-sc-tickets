@@ -7,6 +7,14 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { ENGINE_STRINGS, CURRENCY } from '../i18n/engine';
+
+let LANG = 'en';
+const tr = (k, v = {}) =>
+  ((ENGINE_STRINGS[LANG] && ENGINE_STRINGS[LANG][k]) ?? k)
+    .replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '')
+    // keep number ranges (e.g. seats 13–14) in reading order inside right-to-left text
+    .replace(/\d+[–-]\d+/g, (m) => (LANG == 'en' ? m : '\u2066' + m + '\u2069'));
 
 // ---- names & prices (edit freely) ----
 const CFG = {
@@ -25,6 +33,7 @@ const CFG = {
 };
 const FONT = '"Krona One","Arial Black",sans-serif';
 export async function createStadium(root, opts = {}) {
+  LANG = opts.lang || 'en';
   try {
     await Promise.race([document.fonts.load('20px "Krona One"'), new Promise((r) => setTimeout(r, 2500))]);
   } catch (e) {}
@@ -673,10 +682,10 @@ function init(root, opts) {
     sec.idx.reduce((a, i) => a + (seats[i].st == 'sold' || seats[i].st == 'held'), 0) / sec.idx.length;
   const freeN = (sec) => sec.idx.reduce((a, i) => a + avail(seats[i]), 0);
   const price = (sec) => (ST.dyn ? Math.round((sec.base * (0.8 + 0.6 * soldR(sec))) / 250) * 250 : sec.base);
-  const money = (p) => C + (Math.round(p / 250) * 250).toLocaleString('en-US');
+  const money = (p) => CURRENCY[LANG]((Math.round(p / 250) * 250).toLocaleString('en-US'));
   const shown = (p) => (ST.season ? money(p * 19 * 0.8) : money(p));
-  const per = () => (ST.season ? ' season' : '');
-  const label = (s) => `${s.tier.name} ${s.id}`;
+  const per = () => (ST.season ? ' · ' + tr('season') : '');
+  const label = (s) => tr(`${s.tier.name} {id}`, { id: s.id });
 
   // ================= colours =================
   const COL = {
@@ -1069,34 +1078,34 @@ function init(root, opts) {
         return V(x, y, z);
       };
     const pts = [P(qc, 48, 0.5), P(qc, 40, 0.5), P(qc, 33, 0.5)],
-      steps = [`Gate ${GATES[k]}`, 'Concourse'];
+      steps = [tr('Gate {g}', { g: GATES[k] }), tr('Concourse')];
     let note = '',
       cy = 3;
     if (t.key == 'L') {
       if (ST.access) {
         pts.push(P(qa, 12, 0.5), P(qa, -1.2, 0.5), P(qa, -1.2, 1.6));
-        steps.push('Pitch-level walkway');
-        if (s.row > 1) note = ' · has steps: pick a ♿ seat for step-free';
+        steps.push(tr('Pitch-level walkway'));
+        if (s.row > 1) note = ' · ' + tr('has steps: pick a ♿ seat for step-free');
       } else {
         pts.push(P(qa, 24, 0.5), P(qa, 9.5, 5.3));
-        steps.push(`Entrance ${sec.id}`);
+        steps.push(tr('Entrance {id}', { id: sec.id }));
       }
     }
     if (t.key == 'U') {
       pts.push(P(qc, 40, 19.2));
       pts.push(P(qa, 29.5, 25.4));
-      steps.push(ST.access ? 'Lift to upper concourse' : 'Stairs to upper concourse', `Entrance ${sec.id}`);
+      steps.push(tr(ST.access ? 'Lift to upper concourse' : 'Stairs to upper concourse'), tr('Entrance {id}', { id: sec.id }));
       cy = 22;
-      if (ST.access) note = ' · steps inside the tier';
+      if (ST.access) note = ' · ' + tr('steps inside the tier');
     }
     if (t.key == 'C') {
       pts.push(P(qc, 33, 12.6), P(qc, 25, 12.6));
-      steps.push('Lift to club level');
+      steps.push(tr('Lift to club level'));
       cy = 15;
     }
     if (t.key != 'C') pts.push(P(qa, s.off, s.y + 0.2));
     pts.push(V(s.x, s.y + 0.2, s.z));
-    steps.push(`Row ${s.row}, seat ${s.num}`);
+    steps.push(tr('Row {r}, seat {s}', { r: s.row, s: s.num }));
     clearRoute();
     routeG = new THREE.Group();
     const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.15),
@@ -1117,11 +1126,11 @@ function init(root, opts) {
       sp.position.copy(p);
       routeG.add(sp);
     };
-    put(sprite(`GATE ${GATES[k]}`, '#b8860b'), P(qc, 48, 4));
-    put(sprite('WC', '#2f6bd8'), P(Math.max(0, qc - 0.6 / nb), 34, cy));
-    put(sprite('FOOD', '#d88a1f'), P(Math.min(1, qc + 0.6 / nb), 34, cy));
-    put(sprite('EXIT', '#1f9a55'), P(qa, 40, cy + 2.5));
-    put(sprite('YOUR SEAT', '#1f9a55'), V(s.x, s.y + 3, s.z));
+    put(sprite(tr('GATE {g}', { g: GATES[k] }), '#b8860b'), P(qc, 48, 4));
+    put(sprite(tr('WC'), '#2f6bd8'), P(Math.max(0, qc - 0.6 / nb), 34, cy));
+    put(sprite(tr('FOOD'), '#d88a1f'), P(Math.min(1, qc + 0.6 / nb), 34, cy));
+    put(sprite(tr('EXIT'), '#1f9a55'), P(qa, 40, cy + 2.5));
+    put(sprite(tr('YOUR SEAT'), '#1f9a55'), V(s.x, s.y + 3, s.z));
     S.add(routeG);
     routeInfo = { steps, min: Math.max(2, Math.ceil(len / 1.1 / 60)), note };
     view = 'route';
@@ -1153,10 +1162,10 @@ function init(root, opts) {
     const s = seats[i],
       sec = secs[s.sec],
       v = viewInfo(s);
-    return `<b>SEC ${sec.id} · ROW ${s.row} · SEAT ${s.num}</b><br>${shown(price(sec))}${per()} · View ${v.score}/100 · ${v.roof}`;
+    return `<b>${tr('SECTION {id} · ROW {r}', { id: sec.id, r: s.row })} · ${tr('SEAT {s}', { s: s.num })}</b><br>${shown(price(sec))}${per()} · ${tr('View {v}/100', { v: v.score })} · ${tr(v.roof)}`;
   }
   function toCompare() {
-    if (saved.length < 2) return toast('Save two seats to compare');
+    if (saved.length < 2) return toast(tr('Save two seats to compare'));
     poseCam(camA, saved[0]);
     poseCam(camB, saved[1]);
     view = mode = 'cmp';
@@ -1205,9 +1214,9 @@ function init(root, opts) {
       saved
         .map((i, n) => {
           const s = seats[i];
-          return `<div class=row><span>${'AB'[n]} · Sec ${s.sec} R${s.row} S${s.num}</span><button data-rm=${n}>✕</button></div>`;
+          return `<div class=row><span>${'AB'[n]} · ${tr('SECTION {id} · ROW {r}', { id: s.sec, r: s.row })} · ${tr('SEAT {s}', { s: s.num })}</span><button data-rm=${n}>✕</button></div>`;
         })
-        .join('') || '<div class=m>Open a seat and tap “+ Compare”</div>';
+        .join('') || `<div class=m>${tr('Open a seat and tap “+ Compare”')}</div>`;
     $('cmpBtn').disabled = saved.length < 2;
   }
 
@@ -1307,7 +1316,7 @@ function init(root, opts) {
     if (rnd() < 0.035) {
       const t = rnd() < 0.55 ? 0 : 1;
       score[t]++;
-      toast(`GOAL! ${SHORT[0]} ${score[0]} - ${score[1]} ${SHORT[1]}`);
+      toast(tr('GOAL! {a} {x} - {y} {b}', { a: SHORT[0], x: score[0], y: score[1], b: SHORT[1] }));
     }
     drawScreen();
   }, 2000);
@@ -1385,7 +1394,7 @@ function init(root, opts) {
     paint(ch);
     ch.forEach(fanSet);
     if (soldHere && view == 'stand')
-      toast(`${soldHere} seat${soldHere > 1 ? 's' : ''} just sold in ${cur.id}`);
+      toast(tr('{n} seats just sold in {id}', { n: soldHere, id: cur.id }));
     if (view == 'stand' || view == 'over') bar();
     stats();
   }, 2500);
@@ -1412,8 +1421,10 @@ function init(root, opts) {
         else if (st == 'blocked') bl++;
       }
     }
-    $('stats').innerHTML =
-      `Sold <b>${((sold / seats.length) * 100).toFixed(1)}%</b> (${sold.toLocaleString()} seats)<br>Revenue <b>${money(rev)}</b> this match<br>Held right now <b>${held}</b> · Blocked <b>${bl}</b>`;
+    $('stats').innerHTML = tr(
+      'Sold <b>{p}%</b> ({n} seats)<br>Revenue <b>{rev}</b> this match<br>Held right now <b>{h}</b> · Blocked <b>{b}</b>',
+      { p: ((sold / seats.length) * 100).toFixed(1), n: sold.toLocaleString('en-US'), rev: money(rev), h: held, b: bl },
+    );
   }
   function exportJSON() {
     const key = (i) => `${seats[i].row}-${seats[i].num}`;
@@ -1432,8 +1443,8 @@ function init(root, opts) {
     };
     const txt = JSON.stringify(data, null, 1);
     navigator.clipboard.writeText(txt).then(
-      () => toast(`Venue JSON copied (${Math.round(txt.length / 1024)} KB)`),
-      () => toast('Your browser blocked copying'),
+      () => toast(tr('Venue JSON copied ({kb} KB)', { kb: Math.round(txt.length / 1024) })),
+      () => toast(tr('Your browser blocked copying')),
     );
   }
 
@@ -1452,7 +1463,7 @@ function init(root, opts) {
         i = r.find((j) => seats[j].num == +m[3]);
       if (i !== undefined) {
         if (avail(seats[i])) setSel([i]);
-        else toast('That seat is taken: view only');
+        else toast(tr('That seat is taken: view only'));
         toSeat(i, true);
         return;
       }
@@ -1516,26 +1527,25 @@ function init(root, opts) {
   $('brand').textContent = CFG.ground;
   $('match').textContent = `${CFG.club} V ${CFG.opp} · ${CFG.kick}`;
   function legend() {
-    let l =
-      '<span class=leg><i style="background:#2ee66b"></i>Available</span><span class=leg><i style="background:#3d9bff"></i>Being held</span>';
-    if (ST.access)
-      l +=
-        '<span class=leg><i style="background:#2f7bff"></i>♿ Wheelchair</span><span class=leg><i style="background:#9fd0ff"></i>Companion</span>';
-    if (ST.season) l += '<span class=leg><i style="background:#9a63ff"></i>Renewals</span>';
+    const L = (c, k) => `<span class=leg><i style="background:${c}"></i>${tr(k)}</span>`;
+    let l = L('#2ee66b', 'Available') + L('#3d9bff', 'Being held');
+    if (ST.access) l += L('#2f7bff', '♿ Wheelchair') + L('#9fd0ff', 'Companion');
+    if (ST.season) l += L('#9a63ff', 'Renewals');
     return `<div class=legs>${l}</div>`;
   }
   function bar() {
     const b = $('bar');
+    const all = `<button data-a=all>${tr('← All sections')}</button>`;
     let h = '';
     if (view == 'over')
-      h = `<div class=m>${ST.qty} ticket${ST.qty > 1 ? 's' : ''} · up to ${money(ST.max)}${ST.season ? ' per match · season mode' : ''} · tap a section</div><div class=btns><button class=p data-a=best>Best available</button></div>`;
+      h = `<div class=m>${tr('Tickets: {n} · up to {max}', { n: ST.qty, max: money(ST.max) })}${ST.season ? ' · ' + tr('per match · season mode') : ''} · ${tr('tap a section')}</div><div class=btns><button class=p data-a=best>${tr('Best available')}</button></div>`;
     else if (view == 'stand' && cur) {
       if (ST.admin && ST.edit)
-        h = `<div><b>EDITING ${cur.id}</b><div class=m>Tap free seats to block or unblock them</div></div><div class=btns><button data-a=all>← All sections</button></div>`;
+        h = `<div><b>${tr('EDITING {id}', { id: cur.id })}</b><div class=m>${tr('Tap free seats to block or unblock them')}</div></div><div class=btns>${all}</div>`;
       else if (cur.tier.key == 'C')
-        h = `<div><b>CLUB ${cur.id}</b><div class=m>Private boxes · tap a green box to look inside</div></div><div class=btns><button data-a=all>← All sections</button></div>`;
+        h = `<div><b>${tr('CLUB {id}', { id: cur.id })}</b><div class=m>${tr('Private boxes · tap a green box to look inside')}</div></div><div class=btns>${all}</div>`;
       else
-        h = `<div><b>${label(cur).toUpperCase()}</b><div class=m>${freeN(cur)} available from ${shown(price(cur))}${per()}${ST.dyn ? ' · demand pricing' : ''}</div></div>${legend()}<div class=btns><button data-a=bt>Best ${ST.qty} together</button><button data-a=all>← All sections</button></div>`;
+        h = `<div><b>${label(cur).toUpperCase()}</b><div class=m>${tr('{n} available from {p}', { n: freeN(cur), p: shown(price(cur)) })}${per()}${ST.dyn ? ' · ' + tr('demand pricing') : ''}</div></div>${legend()}<div class=btns><button data-a=bt>${tr('Best {n} together', { n: ST.qty })}</button>${all}</div>`;
     } else if (view == 'seat' && focus !== null) {
       const s = seats[focus],
         sec = secs[s.sec],
@@ -1544,19 +1554,21 @@ function init(root, opts) {
         n = mine ? sel.length : 1,
         nums = mine ? sel.map((i) => seats[i].num) : [s.num],
         p = price(sec);
-      const seatTxt = n > 1 ? `SEATS ${Math.min(...nums)}–${Math.max(...nums)}` : `SEAT ${s.num}`;
-      h = `<div><b>SECTION ${sec.id} · ROW ${s.row} · ${seatTxt}</b><div class=m>${sec.tier.name} Tier · ${n > 1 ? n + ' × ' : ''}${shown(p)}${n > 1 ? ' = ' + shown(p * n) : ''}${per()}</div><div class=m>View ${v.score}/100 · ${v.roof}${v.notes.length ? ' · ' + v.notes.join(' · ') : ''}${v.sun ? ' · ☀ ' + v.sun : ''}</div></div>
-  <div class=btns><button data-a=route>Route</button><button data-a=cmp>+ Compare</button><button data-a=share>Share</button><button data-a=other>Other seats</button>${mine ? `<button class=p data-a=book>${ST.season ? 'Season ticket' : 'Checkout'} · ${shown(p * n)}</button>` : ''}</div>`;
+      const seatTxt = n > 1 ? tr('SEATS {a}–{b}', { a: Math.min(...nums), b: Math.max(...nums) }) : tr('SEAT {s}', { s: s.num });
+      const info = [tr('View {v}/100', { v: v.score }), tr(v.roof), ...v.notes.map((x) => tr(x))];
+      if (v.sun) info.push('☀ ' + tr(v.sun));
+      h = `<div><b>${tr('SECTION {id} · ROW {r}', { id: sec.id, r: s.row })} · ${seatTxt}</b><div class=m>${tr(sec.tier.name + ' Tier')} · ${n > 1 ? n + ' × ' : ''}${shown(p)}${n > 1 ? ' = ' + shown(p * n) : ''}${per()}</div><div class=m>${info.join(' · ')}</div></div>
+  <div class=btns><button data-a=route>${tr('Route')}</button><button data-a=cmp>${tr('+ Compare')}</button><button data-a=share>${tr('Share')}</button><button data-a=other>${tr('Other seats')}</button>${mine ? `<button class=p data-a=book>${tr(ST.season ? 'Season ticket' : 'Checkout')} · ${shown(p * n)}</button>` : ''}</div>`;
     } else if (view == 'box' && boxSel) {
-      const b = boxSel,
-        n = b.idx.length,
-        free = b.idx.every((i) => avail(seats[i])),
-        p = price(b.sec);
-      h = `<div><b>BOX ${b.sec.id}-${'ABC'[b.bi]}</b><div class=m>${n} guests · ${shown(p * n)}${ST.season ? ' season' : ' per match'}</div><div class=m>Private bar · 3-course dining · Padded seats · Parking pass</div></div><div class=btns><button data-a=other>← Back to section</button><button class=p data-a=bookbox ${free ? '' : 'disabled'}>${free ? 'Book whole box' : 'Box already booked'}</button></div>`;
+      const bx = boxSel,
+        n = bx.idx.length,
+        free = bx.idx.every((i) => avail(seats[i])),
+        p = price(bx.sec);
+      h = `<div><b>${tr('BOX {id}', { id: `${bx.sec.id}-${'ABC'[bx.bi]}` })}</b><div class=m>${tr('{n} guests', { n })} · ${shown(p * n)} ${tr(ST.season ? 'season' : 'per match')}</div><div class=m>${tr('Private bar · 3-course dining · Padded seats · Parking pass')}</div></div><div class=btns><button data-a=other>${tr('← Back to section')}</button><button class=p data-a=bookbox ${free ? '' : 'disabled'}>${tr(free ? 'Book whole box' : 'Box already booked')}</button></div>`;
     } else if (view == 'route' && routeInfo)
-      h = `<div><b>ROUTE TO YOUR SEAT</b><div class=m>${routeInfo.steps.join(' → ')}</div><div class=m>About ${routeInfo.min} min walk${routeInfo.note}</div></div><div class=btns><button data-a=back>Back to seat</button></div>`;
-    else if (view == 'cmp') h = `<div class=btns><button data-a=xcmp>Exit compare</button></div>`;
-    b.innerHTML = h || '<div class=m>Loading…</div>';
+      h = `<div><b>${tr('ROUTE TO YOUR SEAT')}</b><div class=m>${routeInfo.steps.join(LANG == 'en' ? ' → ' : ' ← ')}</div><div class=m>${tr('About {n} min walk', { n: routeInfo.min })}${routeInfo.note}</div></div><div class=btns><button data-a=back>${tr('Back to seat')}</button></div>`;
+    else if (view == 'cmp') h = `<div class=btns><button data-a=xcmp>${tr('Exit compare')}</button></div>`;
+    b.innerHTML = h || `<div class=m>${tr('Loading…')}</div>`;
   }
   function startHold(btn, txt) {
     let left = 600;
@@ -1583,13 +1595,13 @@ function init(root, opts) {
     }
     if (a == 'best') {
       const b = bestOverall();
-      if (!b) return toast(`No ${ST.qty} seats together under ${money(ST.max)}`);
+      if (!b) return toast(tr('No {n} seats together under {max}', { n: ST.qty, max: money(ST.max) }));
       setSel(b.w);
       toSeat(b.w[b.w.length >> 1], true);
     }
     if (a == 'bt') {
       const b = bestBlock(cur, ST.qty);
-      if (!b) return toast(`No ${ST.qty} seats together in ${cur.id}`);
+      if (!b) return toast(tr('No {n} seats together in {id}', { n: ST.qty, id: cur.id }));
       setSel(b.w);
       toSeat(b.w[b.w.length >> 1]);
     }
@@ -1601,18 +1613,18 @@ function init(root, opts) {
       toSeat(focus);
     }
     if (a == 'cmp') {
-      if (saved.includes(focus)) return toast('Already saved');
+      if (saved.includes(focus)) return toast(tr('Already saved'));
       if (saved.length == 2) saved.shift();
       saved.push(focus);
       renderSaved();
       toast(
-        saved.length == 2 ? 'Saved. Open the menu ☰ to compare' : 'Saved seat A. Save one more to compare',
+        tr(saved.length == 2 ? 'Saved. Open the menu ☰ to compare' : 'Saved seat A. Save one more to compare'),
       );
     }
     if (a == 'share') {
       const url = location.href;
       navigator.clipboard.writeText(url).then(
-        () => toast('Seat link copied'),
+        () => toast(tr('Seat link copied')),
         () => toast(url),
       );
     }
@@ -1636,7 +1648,7 @@ function init(root, opts) {
       const r = soldR(s),
         wc = s.idx.filter((i) => seats[i].wc && avail(seats[i])).length;
       $('tip').innerHTML =
-        `<b>${label(s)}</b>${freeN(s)} seats from ${shown(price(s))}${per()}${ST.admin && ST.sales ? ` · ${Math.round(r * 100)}% sold` : ''}${ST.access && wc ? ` · ♿ ${wc}` : ''}${ST.dyn ? ` · demand ×${(price(s) / s.base).toFixed(2)}` : ''}`;
+        `<b>${label(s)}</b>${tr('{n} seats from {p}', { n: freeN(s), p: shown(price(s)) })}${per()}${ST.admin && ST.sales ? ' · ' + tr('{x}% sold', { x: Math.round(r * 100) }) : ''}${ST.access && wc ? ` · ♿ ${wc}` : ''}${ST.dyn ? ' · ' + tr('demand ×{x}', { x: (price(s) / s.base).toFixed(2) }) : ''}`;
     }
   }
   // panel
@@ -1665,7 +1677,7 @@ function init(root, opts) {
       }
       stats();
     }
-    if (k == 'edit' && ST.edit) toast('Open a section, then tap seats to block them');
+    if (k == 'edit' && ST.edit) toast(tr('Open a section, then tap seats to block them'));
     refresh();
     bar();
   });
@@ -1686,7 +1698,7 @@ function init(root, opts) {
       $('bar').querySelector('[data-a=best]')?.click() ??
         (() => {
           const b = bestOverall();
-          if (!b) return toast('Nothing matches');
+          if (!b) return toast(tr('Nothing matches'));
           setSel(b.w);
           toSeat(b.w[b.w.length >> 1], true);
         })();
@@ -1697,7 +1709,7 @@ function init(root, opts) {
       const l = seats.filter((s) => s.st == 'blocked').map((s) => ((s.st = 'free'), s.i));
       paint(l);
       stats();
-      toast(`Unblocked ${l.length} seats`);
+      toast(tr('Unblocked {n} seats', { n: l.length }));
     }
   });
   let rq = 0;
@@ -1758,7 +1770,7 @@ function init(root, opts) {
     if (ST.admin && ST.edit) {
       if (s.st == 'blocked') s.st = 'free';
       else if (s.st == 'free') s.st = 'blocked';
-      else return toast('Only free seats can be blocked');
+      else return toast(tr('Only free seats can be blocked'));
       paint([i]);
       bar();
       stats();
@@ -1768,13 +1780,13 @@ function init(root, opts) {
     if (!avail(s))
       return toast(
         s.st == 'held'
-          ? 'Someone is holding this seat right now'
+          ? tr('Someone is holding this seat right now')
           : ST.season && s.rn
-            ? 'Reserved for a renewing season ticket holder'
-            : 'Seat not available. Pick a green seat',
+            ? tr('Reserved for a renewing season ticket holder')
+            : tr('Seat not available. Pick a green seat'),
       );
     const blk = ST.qty > 1 ? blockFrom(i, ST.qty) : [i];
-    if (!blk) return toast(`No ${ST.qty} seats together here. Try “Best ${ST.qty} together”`);
+    if (!blk) return toast(tr('No {n} seats together here. Try “Best {n} together”', { n: ST.qty }));
     setSel(blk);
     toSeat(i);
   });
@@ -1870,6 +1882,17 @@ function init(root, opts) {
     };
 
   return {
+    setLang(l) {
+      LANG = ENGINE_STRINGS[l] ? l : 'en';
+      root.querySelectorAll('[data-t]').forEach((el) => (el.textContent = tr(el.dataset.t)));
+      $('maxv').textContent = money(ST.max);
+      const hv = hover;
+      hover = null;
+      if (hv) setHover(hv);
+      bar();
+      renderSaved();
+      stats();
+    },
     open(t) {
       t = t || 'tickets';
       if (t === curHash) return;

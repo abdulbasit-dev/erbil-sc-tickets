@@ -7,6 +7,7 @@ A ticketing website for Erbil SC home matches at Franso Hariri Stadium, built wi
 ## Features
 
 **Website (React)**
+- Three languages: English, Kurdish (Sorani) and Arabic, with right-to-left layout and Arabic-script fonts. The choice is remembered, and the 3D picker switches language too
 - Home, matches, club history and stadium pages
 - Checkout with a 10-minute seat hold, Iraqi mobile number validation and payment method choice (FIB, FastPay, ZainCash, card), all simulated
 - Confirmation page with e-tickets and a "Show route to seat" link
@@ -34,7 +35,8 @@ npm run build     # production build in dist/
 src/
   App.jsx                 routes (HashRouter, so deep links work on GitHub Pages)
   context/OrderContext    selected match, order, hold timer, payment
-  data/                   fixtures, prices and club facts
+  data/                   fixtures and prices
+  i18n/                   translations (site.js, engine.js), dates, team names, LangContext
   pages/                  Home, Matches, Club, Stadium, Tickets, Checkout, Confirmation
   components/             Layout, Fixtures, Crest, QrCode
   stadium/
@@ -62,6 +64,10 @@ Everything below is simulated in the browser today:
 ## Deploying
 
 A GitHub Actions workflow (`.github/workflows/deploy.yml`) builds and deploys to GitHub Pages on every push to `main`. In the repo, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+
+## Languages
+
+Translations live in `src/i18n/site.js` (website) and `src/i18n/engine.js` (3D picker). The picker uses the English text as its keys, so a missing translation falls back to English. Stadium signs and the big screens inside the 3D model stay in English, like real stadium branding.
 
 ## Notes
 

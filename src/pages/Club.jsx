@@ -1,35 +1,29 @@
-import { CLUB, HONOURS, TIMELINE } from '../data/club';
+import { useLang } from '../i18n/LangContext';
+
+const TIMELINE = [['1968', 't1968'], ['2007', 't2007'], ['2008–09', 't2009'], ['2012', 't2012'], ['2014', 't2014'], ['2025–26', 't2026']];
 
 export default function Club() {
+  const { t } = useLang();
   return (
     <>
       <div className="wrap page-h">
-        <div className="kur">{CLUB.kurdish} · {CLUB.arabic}</div>
-        <h1>{CLUB.name}</h1>
-        <p className="lead">
-          Based in Erbil in the Kurdistan Region, Erbil SC plays in the Iraq Stars League, the top tier of Iraqi football. Its nicknames
-          are {CLUB.nicknames.slice(0, -1).join(', ')} and {CLUB.nicknames.at(-1)}.
-        </p>
+        <div className="kur">یانەی وەرزشیی هەولێر · نادي أربيل الرياضي</div>
+        <h1>{t('clubName')}</h1>
+        <p className="lead">{t('clubLead')}</p>
       </div>
       <div className="wrap" style={{ paddingBottom: 60 }}>
         <div className="hon">
-          {HONOURS.map((h) => (
-            <div className="card" key={h.title}><b>{h.n}</b><h3>{h.title}</h3><p>{h.detail}</p></div>
+          {[[4, 'h1'], [2, 'h2'], [3, 'h3']].map(([n, k]) => (
+            <div className="card" key={k}><b>{n}</b><h3>{t(`${k}.t`)}</h3><p>{t(`${k}.d`)}</p></div>
           ))}
         </div>
-        <h2 style={{ margin: '48px 0 20px', fontSize: 20 }}>Timeline</h2>
+        <h2 style={{ margin: '48px 0 20px', fontSize: 20 }}>{t('timeline')}</h2>
         <div className="tl">
-          {TIMELINE.map(([y, t]) => <div key={y}><b>{y}</b><p>{t}</p></div>)}
+          {TIMELINE.map(([y, k]) => <div key={k}><b dir="ltr">{y}</b><p>{t(k)}</p></div>)}
         </div>
         <div className="grid2" style={{ marginTop: 48, alignItems: 'start' }}>
-          <div className="card">
-            <h3 className="card-h">Rivalries</h3>
-            <p className="soft">Erbil's main rival is Duhok SC. Matches against Zakho SC are known as the "Kurdish derby", and there is a local derby with Peshmerga Hawler.</p>
-          </div>
-          <div className="card">
-            <h3 className="card-h">Firsts</h3>
-            <p className="soft">Erbil was the first Iraqi Premier League team to sign players from outside Iraq. The club also fields teams in many other sports.</p>
-          </div>
+          <div className="card"><h3 className="card-h">{t('rivalries')}</h3><p className="soft">{t('rivalriesText')}</p></div>
+          <div className="card"><h3 className="card-h">{t('firsts')}</h3><p className="soft">{t('firstsText')}</p></div>
         </div>
       </div>
     </>
