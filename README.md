@@ -17,7 +17,7 @@ A ticketing website for Erbil SC home matches at Franso Hariri Stadium, built wi
 - Book 1–6 seats together, "best available" search, price filter and price heatmap
 - View score per seat (angle, roof cover, obstructions), day/night games, matchday mode
 - Compare two seats side by side, wheelchair and companion seats, step-free routes
-- Animated route from the gate to your seat, shareable seat links (`#/tickets/seat-112-12-4`)
+- Animated route from the gate to your seat, shareable seat links (`/tickets/seat-112-12-4`)
 - Season ticket mode, club boxes, simulated live availability and other fans' holds
 - Admin mode: demand pricing, sales heatmap, venue editor with JSON export
 
@@ -33,7 +33,7 @@ npm run build     # production build in dist/
 
 ```
 src/
-  App.jsx                 routes (HashRouter, so deep links work on GitHub Pages)
+  App.jsx                 routes (clean URLs like /matches and /tickets/seat-112-12-4)
   context/OrderContext    selected match, order, hold timer, payment
   data/                   fixtures and prices
   i18n/                   translations (site.js, engine.js), dates, team names, LangContext
@@ -63,7 +63,7 @@ Everything below is simulated in the browser today:
 
 ## Deploying
 
-A GitHub Actions workflow (`.github/workflows/deploy.yml`) builds and deploys to GitHub Pages on every push to `main`. In the repo, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+Hosted on Vercel: every push to `main` deploys to https://erbil-sc.basit.dev and https://erbil-sc-tickets.vercel.app. `vercel.json` sends every path to `index.html`, so page addresses like `/matches` work on refresh.
 
 ## Languages
 

@@ -17,7 +17,7 @@ export default function Tickets() {
     };
   }, []);
 
-  // Keep the URL in step with the 3D view so seat links can be shared (#/tickets/seat-112-12-4).
+  // Keep the URL in step with the 3D view so seat links can be shared (/tickets/seat-112-12-4).
   const onHash = useCallback((h) => navigate(h === 'tickets' ? '/tickets' : `/tickets/${h}`, { replace: true }), [navigate]);
   const onCheckout = useCallback((p) => { startOrder(p); navigate('/checkout'); }, [startOrder, navigate]);
   const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'));

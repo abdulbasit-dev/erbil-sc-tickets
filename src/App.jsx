@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { HashRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { OrderProvider } from './context/OrderContext';
 import { LangProvider } from './i18n/LangContext';
 import Layout from './components/Layout';
@@ -14,13 +14,13 @@ import Confirmation from './pages/Confirmation';
 import hero from './assets/hero.jpg';
 import shot from './assets/stadium-overview.jpg';
 
-// HashRouter keeps deep links working on GitHub Pages without a server rewrite.
+// Clean URLs (/matches, /club, /tickets/seat-112-12-4). vercel.json sends every path to index.html.
 export default function App() {
   return (
     <div style={{ '--hero': `url(${hero})`, '--shot': `url(${shot})` }}>
       <LangProvider>
       <OrderProvider>
-        <HashRouter>
+        <BrowserRouter>
           <Routes>
             <Route path="/tickets/:target?" element={<Suspense fallback={<div className="overlay" style={{ background: '#050307' }}><div className="spin" /></div>}><Tickets /></Suspense>} />
             <Route element={<Layout />}>
@@ -33,7 +33,7 @@ export default function App() {
               <Route path="*" element={<Home />} />
             </Route>
           </Routes>
-        </HashRouter>
+        </BrowserRouter>
       </OrderProvider>
       </LangProvider>
     </div>
