@@ -6,7 +6,7 @@ export const isolateRanges = (s) => s.replace(/\d+[–-]\d+(?:[–-]\d+)?/g, (m)
 
 function detect() {
   try {
-    const saved = localStorage.getItem('lang');
+    const saved = localStorage.getItem('lang-v2');
     if (S[saved]) return saved;
   } catch {}
   // Kurdish (Sorani) is the default; visitors can switch and their choice is remembered.
@@ -21,7 +21,7 @@ export function LangProvider({ children }) {
     document.documentElement.lang = lang;
     document.documentElement.dir = dir;
     try {
-      localStorage.setItem('lang', lang);
+      localStorage.setItem('lang-v2', lang);
     } catch {}
   }, [lang]);
 
