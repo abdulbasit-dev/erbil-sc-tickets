@@ -2,7 +2,7 @@
 
 A ticket site for Erbil SC home matches where you pick your seat in a 3D model of the stadium before you buy.
 
-![The site on a laptop and two phones, showing the 3D seat map and the Kurdish home page](docs/mockup.webp)
+![The home page in a browser, with the 3D seat map and Kurdish e-tickets on two phones](docs/mockup.webp)
 
 **Live:** [erbil-sc.basit.dev](https://erbil-sc.basit.dev)
 
