@@ -1,0 +1,28 @@
+/* Styles for the 3D seat picker overlays */
+
+:root{--pink:#ffc72c}.stadium-root{color:#f3e9ec;font:13px Inter,system-ui,sans-serif}
+#app canvas{display:block;touch-action:none}
+#top{display:none;position:fixed;text-align:right;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:12px;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));font:9px "Krona One",sans-serif;letter-spacing:.12em;pointer-events:none;opacity:.8}
+#tip{position:fixed;pointer-events:none;background:rgba(10,6,9,.88);border:1px solid rgba(255,190,210,.35);padding:6px 10px;border-radius:7px;font-size:11px;transform:translate(-50%,-135%);white-space:nowrap;color:#e9d9df}
+#tip b{display:block;font:10px "Krona One",sans-serif;letter-spacing:.06em;color:#fff;margin-bottom:2px}
+#bar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:rgba(12,8,11,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:9px 10px 9px 16px;width:max-content;max-width:calc(100vw - 20px);flex-wrap:wrap;justify-content:center}
+@media(max-width:600px){#bar{width:calc(100vw - 20px)}#top{font-size:8px}}#bar b{font:10.5px "Krona One",sans-serif;letter-spacing:.06em}.m{opacity:.65;font-size:12px;margin-top:2px}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:2px;background:#ff7d2e;margin-right:6px;vertical-align:-1px}
+.stadium-root button{font:600 12px Inter,system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:9px 13px;cursor:pointer}
+.stadium-root button.p{color:#111;background:var(--pink);border-color:var(--pink)}
+#toast{position:fixed;left:50%;top:60px;transform:translate(-50%,-10px);background:rgba(12,8,11,.9);padding:8px 14px;border-radius:9px;opacity:0;transition:.25s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
+#menuBtn{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:6;background:rgba(12,8,11,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:13px}
+#panel{position:fixed;top:max(62px,calc(env(safe-area-inset-top) + 50px));right:max(14px,env(safe-area-inset-right));width:292px;max-height:calc(100vh - 190px);overflow:auto;background:rgba(14,9,12,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px;z-index:6;display:flex;flex-direction:column;gap:11px}
+#panel[hidden],#adm[hidden],#cmp[hidden]{display:none}#adm{display:flex;flex-direction:column;gap:11px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.step{display:flex;align-items:center;gap:12px}.step button{width:34px;padding:6px 0}
+.sw{display:flex;justify-content:space-between;align-items:center;font-size:13px;cursor:pointer}
+.sw input{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:22px;background:#3a3036;position:relative;transition:.2s;cursor:pointer;margin:0;flex:none}
+.sw input:checked{background:#ffc72c}.sw input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}.sw input:checked::after{left:19px}
+.sep{font:9px "Krona One",sans-serif;letter-spacing:.12em;opacity:.55;margin-top:4px;text-transform:uppercase;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
+input[type=range]{width:100%;accent-color:#ffc72c}#stats{font-size:12px;opacity:.85;line-height:1.7}
+.btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.legs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.leg{font-size:11px;opacity:.75}
+button.ok{background:#2a7a4c!important;border-color:#2a7a4c!important}button:disabled{opacity:.7;cursor:default}
+#cmp{position:fixed;inset:0;pointer-events:none}#cmp div{position:absolute;background:rgba(10,6,9,.85);padding:8px 12px;border-radius:9px;font-size:12px;line-height:1.5}
+#ca{left:12px;top:60px}#cb{left:calc(50% + 12px);top:60px}#cmp i{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#ef3f6f}
+@media(max-aspect-ratio:1/1){#cb{left:12px;top:calc(50% + 12px)}#cmp i{left:0;right:0;top:50%;bottom:auto;width:auto;height:2px}}
+@media(max-width:600px){#panel{left:10px;right:10px;width:auto;top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 120px);max-height:52vh}}

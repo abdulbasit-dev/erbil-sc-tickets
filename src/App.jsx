@@ -1,0 +1,38 @@
+import { lazy, Suspense } from 'react';
+import { HashRouter, Route, Routes } from 'react-router-dom';
+import { OrderProvider } from './context/OrderContext';
+import Layout from './components/Layout';
+import Home from './pages/Home';
+import Matches from './pages/Matches';
+import Club from './pages/Club';
+import Stadium from './pages/Stadium';
+// The 3D picker (three.js) loads only when someone opens the tickets page.
+const Tickets = lazy(() => import('./pages/Tickets'));
+import Checkout from './pages/Checkout';
+import Confirmation from './pages/Confirmation';
+import hero from './assets/hero.jpg';
+import shot from './assets/stadium-overview.jpg';
+
+// HashRouter keeps deep links working on GitHub Pages without a server rewrite.
+export default function App() {
+  return (
+    <div style={{ '--hero': `url(${hero})`, '--shot': `url(${shot})` }}>
+      <OrderProvider>
+        <HashRouter>
+          <Routes>
+            <Route path="/tickets/:target?" element={<Suspense fallback={<div className="overlay" style={{ background: '#050307' }}><div className="spin" /></div>}><Tickets /></Suspense>} />
+            <Route element={<Layout />}>
+              <Route index element={<Home />} />
+              <Route path="matches" element={<Matches />} />
+              <Route path="club" element={<Club />} />
+              <Route path="stadium" element={<Stadium />} />
+              <Route path="checkout" element={<Checkout />} />
+              <Route path="confirmation" element={<Confirmation />} />
+              <Route path="*" element={<Home />} />
+            </Route>
+          </Routes>
+        </HashRouter>
+      </OrderProvider>
+    </div>
+  );
+}
