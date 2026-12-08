@@ -1,76 +1,75 @@
-# Erbil SC Tickets — 3D seat picker (concept)
+# Erbil SC Tickets
 
-> **Unofficial concept.** Not affiliated with or endorsed by Erbil SC. Tickets, prices and payments are simulated.
+A ticket site for Erbil SC home matches where you pick your seat in a 3D model of the stadium before you buy.
 
-A ticketing website for Erbil SC home matches at Franso Hariri Stadium, built with **React** and **three.js**. Fans pick their exact seat in a 3D stadium, preview the view from it, and check out.
+![The site on a laptop and two phones, showing the 3D seat map and the Kurdish home page](docs/mockup.webp)
+
+**Live:** [erbil-sc.basit.dev](https://erbil-sc.basit.dev)
+
+> This is a personal concept project. It isn't affiliated with Erbil SC. Prices, availability and payments are all simulated, and no real tickets are sold.
 
 ## Features
 
-**Website (React)**
-- Three languages: English, Kurdish (Sorani) and Arabic, with right-to-left layout and Arabic-script fonts. Kurdish is the default, the choice is remembered, and the 3D picker switches language too
-- Home, matches, club history and stadium pages
-- Checkout with a 10-minute seat hold, Iraqi mobile number validation and payment method choice (FIB, FastPay, ZainCash, card), all simulated
-- Confirmation page with e-tickets and a "Show route to seat" link
+- **3D seat map:** fly from the stadium overview to a section, then to the view from your seat
+- **Seats together:** book 1 to 6 seats side by side, or let it find the best block for your budget
+- **View score:** each seat gets a score and notes, like angled view, under the roof or behind the goal
+- **Route to your seat:** a path from your gate to your row, with toilets, food and exits marked
+- **Checkout:** a 10-minute seat hold, Iraqi mobile number check, and FIB, FastPay, ZainCash or card as payment options
+- **E-tickets:** each ticket shows gate, stand, row and seat, with a link to the route
+- **Three languages:** Kurdish (Sorani), Arabic and English. Kurdish is the default, and Kurdish and Arabic use a right-to-left layout
+- **Extras:** day and night games, matchday mode with fans and a live score, compare two seats, season tickets, club boxes, wheelchair spaces
+- **Admin mode:** demand pricing, a sales heatmap, and a venue editor that exports the layout as JSON
 
-**3D seat picker (three.js)**
-- Overview → section → seat camera flights, with drag-to-look from any seat
-- Book 1–6 seats together, "best available" search, price filter and price heatmap
-- View score per seat (angle, roof cover, obstructions), day/night games, matchday mode
-- Compare two seats side by side, wheelchair and companion seats, step-free routes
-- Animated route from the gate to your seat, shareable seat links (`/tickets/seat-112-12-4`)
-- Season ticket mode, club boxes, simulated live availability and other fans' holds
-- Admin mode: demand pricing, sales heatmap, venue editor with JSON export
+## Built with
 
-## Getting started
+React, Vite, React Router and [three.js](https://threejs.org). Hosted on Vercel.
+
+## Run it locally
 
 ```bash
 npm install
-npm run dev       # http://localhost:5173
-npm run build     # production build in dist/
+npm run dev
 ```
+
+Then open <http://localhost:5173>.
+
+## Deploy
+
+Every push to `main` deploys to Vercel. `vercel.json` sends every path to `index.html`, so addresses like `/matches` and `/tickets/seat-112-12-4` work when you refresh.
 
 ## Project structure
 
-```
+```text
 src/
-  App.jsx                 routes (clean URLs like /matches and /tickets/seat-112-12-4)
-  context/OrderContext    selected match, order, hold timer, payment
-  data/                   fixtures and prices
-  i18n/                   translations (site.js, engine.js), dates, team names, LangContext
-  pages/                  Home, Matches, Club, Stadium, Tickets, Checkout, Confirmation
-  components/             Layout, Fixtures, Crest, QrCode
-  stadium/
-    engine.js             three.js scene, seats, cameras and picker UI logic
-    store.js              creates the engine once and keeps it alive between pages
-    StadiumView.jsx       mounts the engine into React
-    overlay.js            overlay markup the engine controls
+├── pages/          Home, Matches, Club, Stadium, Tickets, Checkout, Confirmation
+├── components/     layout, fixtures list, crest, QR code
+├── context/        selected match, order and seat hold
+├── data/           fixtures and prices
+├── i18n/           translations, dates and team names
+└── stadium/
+    ├── engine.js       the three.js scene, seats, cameras and picker UI
+    ├── store.js        creates the scene once and keeps it between pages
+    └── StadiumView.jsx mounts the scene in React
 ```
 
-The 3D picker is loaded lazily, so the rest of the site stays light. The engine is created once and paused when you leave the tickets page, so seat state survives navigation.
+The 3D part loads only when you open the tickets page, so the rest of the site stays light. The scene is built once and paused when you leave, so your seats are still there when you come back.
 
 ## Connecting a real backend
 
-Everything below is simulated in the browser today:
+Everything runs in the browser for now. In a real system:
 
-| Feature | Production approach |
+| Part | How I'd build it |
 | --- | --- |
-| Seat availability | API returns `{sectionId, row, seat, status, price}`; live updates over WebSockets (Laravel Reverb or Spring STOMP) |
-| Seat holds | Redis keys with a 10-minute TTL |
-| Booking | Row lock or atomic update so a seat can't be sold twice |
-| Payment | Redirect to the provider (FIB, FastPay, ZainCash, card gateway) and confirm with a server-side webhook |
-| E-tickets | Signed ticket token rendered as a real QR code |
-| Venue layout | Seed the database from the venue JSON exported in admin mode |
-
-## Deploying
-
-Hosted on Vercel: every push to `main` deploys to https://erbil-sc.basit.dev and https://erbil-sc-tickets.vercel.app. `vercel.json` sends every path to `index.html`, so page addresses like `/matches` work on refresh.
-
-## Languages
-
-Translations live in `src/i18n/site.js` (website) and `src/i18n/engine.js` (3D picker). The picker uses the English text as its keys, so a missing translation falls back to English. Stadium signs and the big screens inside the 3D model stay in English, like real stadium branding.
+| Seat availability | An API that returns each seat's status and price, with live updates over WebSockets (Laravel Reverb or Spring STOMP) |
+| Seat holds | Redis keys that expire after 10 minutes |
+| Booking | A row lock or atomic update so a seat can't be sold twice |
+| Payment | Redirect to the provider and confirm through a server-side webhook |
+| E-tickets | A signed token shown as a real QR code |
+| Venue layout | Seed the database from the JSON that admin mode exports |
 
 ## Notes
 
-- Club facts come from public sources (Wikipedia, FotMob, BeSoccer, BetExplorer, Football Kit Archive). Fixture dates are as of 28 Nov 2026 and kick-off times are TBC.
-- The 3D model shows an illustrative seating layout. It is not an exact model of Franso Hariri Stadium.
-- The crest is a simple placeholder shield, not the club's official badge.
+- Club facts come from public sources (Wikipedia, FotMob, BeSoccer). Fixture dates are as of 28 November 2026, and kick-off times aren't confirmed.
+- The 3D stadium shows an example seating layout. It isn't an exact model of Franso Hariri Stadium.
+- The crest is a simple placeholder shield, not the club's badge.
+- Translations are in `src/i18n/site.js` for the site and `src/i18n/engine.js` for the 3D map.
